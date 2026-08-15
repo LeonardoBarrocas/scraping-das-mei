@@ -3,9 +3,7 @@
   "functions": {
     "api/das-mei.js": {
       "maxDuration": 60,
-      "includeFiles": [
-        "node_modules/@sparticuz/chromium/bin/**"
-      ]
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
     },
     "api/health.js": {
       "maxDuration": 10
