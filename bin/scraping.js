@@ -176,6 +176,18 @@ async function debugScreenshot(page, label) {
   } catch { }
 }
 
+export function shouldCaptureDebugScreenshot({ env = process.env } = {}) {
+  return !env.VERCEL;
+}
+
+export async function closeBrowserSafely(browser, { timeout = 2_000 } = {}) {
+  const closePromise = Promise.resolve()
+    .then(() => browser.close())
+    .catch(() => undefined);
+  const timeoutPromise = new Promise(resolve => setTimeout(resolve, timeout));
+  await Promise.race([closePromise, timeoutPromise]);
+}
+
 // ✅ Função para salvar PDF via buffer do Puppeteer
 async function savePdfFromResponse(response, outputPath) {
   try {
@@ -477,7 +489,9 @@ async function scraping(answers) {
     throw new Error('Não foi possível detectar o PDF após todas as tentativas.');
 
   } catch (err) {
-    await debugScreenshot(page, 'erro-inesperado');
+    if (shouldCaptureDebugScreenshot()) {
+      await debugScreenshot(page, 'erro-inesperado');
+    }
     logger.error(`❌ Erro: ${err.message}`);
     logger.error(`🔍 Stack: ${err.stack}`);
     return { success: false, error: err.message };
@@ -486,7 +500,7 @@ async function scraping(answers) {
     if (typeof onResponseHandler === 'function') {
       page.off('response', onResponseHandler);
     }
-    await browser.close();
+    await closeBrowserSafely(browser);
     logger.info('🔒 Browser fechado.');
   }
 }

@@ -155,3 +155,19 @@ test('uses a bounded DOM-content navigation on Vercel', async () => {
     timeout: 40_000,
   });
 });
+
+test('skips debug screenshots on Vercel', async () => {
+  const { shouldCaptureDebugScreenshot } = await import('../bin/scraping.js');
+
+  assert.equal(shouldCaptureDebugScreenshot({ env: { VERCEL: '1' } }), false);
+  assert.equal(shouldCaptureDebugScreenshot({ env: {} }), true);
+});
+
+test('bounds browser cleanup when close hangs', async () => {
+  const { closeBrowserSafely } = await import('../bin/scraping.js');
+  const startedAt = Date.now();
+
+  await closeBrowserSafely({ close: () => new Promise(() => {}) }, { timeout: 10 });
+
+  assert.ok(Date.now() - startedAt < 250);
+});
