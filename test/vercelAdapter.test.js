@@ -135,3 +135,10 @@ test('declares dynamic puppeteer-extra plugins as direct production dependencies
   assert.equal(packageJson.dependencies['puppeteer-extra-plugin-user-data-dir'], '^2.4.1');
   assert.equal(packageJson.dependencies['puppeteer-extra-plugin-user-preferences'], '^2.4.1');
 });
+
+test('registers user-data-dir statically for serverless bundlers', async () => {
+  const source = await readFile(new URL('../bin/scraping.js', import.meta.url), 'utf8');
+
+  assert.match(source, /import UserDataDirPlugin from 'puppeteer-extra-plugin-user-data-dir'/);
+  assert.match(source, /puppeteer\.use\(UserDataDirPlugin\(\)\)/);
+});

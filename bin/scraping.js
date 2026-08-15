@@ -8,6 +8,7 @@ import rebrowserPuppeteer from 'rebrowser-puppeteer-core';
 import chromium from '@sparticuz/chromium';
 import AdblockerPlugin from 'puppeteer-extra-plugin-adblocker';
 import UserPreferencesPlugin from 'puppeteer-extra-plugin-user-preferences';
+import UserDataDirPlugin from 'puppeteer-extra-plugin-user-data-dir';
 import { readBarcodePDF } from './readBarcodePDF.js';
 import { logger } from './loggers.js';
 import fs from 'fs';
@@ -76,6 +77,7 @@ async function getBrowserLaunchOptions({
 // ─── Plugins ─────────────────────────────────────────────────────────────────
 
 puppeteer.use(AdblockerPlugin({ blockTrackers: true }));
+puppeteer.use(UserDataDirPlugin());
 puppeteer.use(
   UserPreferencesPlugin({
     userPrefs: {
