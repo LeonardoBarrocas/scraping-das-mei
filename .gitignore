@@ -7,3 +7,5 @@ chrome-user-profile/
 .local.env
 .pdf
 bin/*.pdf
+
+.worktrees/
