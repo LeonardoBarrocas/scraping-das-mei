@@ -195,7 +195,7 @@ async function scraping(answers) {
     chromePath = getSystemChromePath();
   } catch (e) {
     logger.error(e.message);
-    return [false, e.message];
+    return { success: false, error: e.message };
   }
 
   const selectedHeadlessMode = headless ? 'new' : false;
@@ -310,7 +310,7 @@ async function scraping(answers) {
     const bannerAno = await page.$eval('.alert', el => el.textContent?.trim()).catch(() => null);
     if (bannerAno?.includes('É necessário selecionar o ano-calendário.')) {
       logger.info('DAS não disponível para o ano-calendário informado.');
-      return [false, bannerAno];
+      return { success: false, error: bannerAno };
     }
 
     // Stage 5 — Selecionar mês e emitir
@@ -392,8 +392,8 @@ async function scraping(answers) {
       if (saved) {
         logger.info(`✅ PDF salvo via buffer: ${finalFilePath}`);
         const fakeHeader = { "content-disposition": `attachment; filename=${finalFileName}` };
-        readBarcodePDF(fakeHeader);
-        return [true, finalFileName];
+        const barcode = await readBarcodePDF(fakeHeader);
+        return { success: true, filename: finalFileName, filePath: finalFilePath, barcode };
       }
     }
 
@@ -434,9 +434,9 @@ async function scraping(answers) {
       
       // ✅ Chama readBarcodePDF com header contendo o NOVO nome do arquivo
       const fakeHeader = { "content-disposition": `attachment; filename="${finalFileName}"` };
-      readBarcodePDF(fakeHeader);
+      const barcode = await readBarcodePDF(fakeHeader);
       
-      return [true, finalFileName];
+      return { success: true, filename: finalFileName, filePath: finalFilePath, barcode };
     }
 
     // Se chegou aqui, falhou
@@ -455,7 +455,7 @@ async function scraping(answers) {
     await debugScreenshot(page, 'erro-inesperado');
     logger.error(`❌ Erro: ${err.message}`);
     logger.error(`🔍 Stack: ${err.stack}`);
-    return [false, err.message];
+    return { success: false, error: err.message };
 
   } finally {
     if (typeof onResponseHandler === 'function') {

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import inquirer from 'inquirer';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { validateCNPJ } from './validateCNPJ.js';
 import { validateYear, validateMonth } from './validateDate.js';
 import { scraping } from './scraping.js';
@@ -73,5 +75,12 @@ async function main() {
 
 }
 
-main();
+const currentFile = fileURLToPath(import.meta.url);
+const invokedFile = process.argv[1] ? path.resolve(process.argv[1]) : '';
+
+if (invokedFile === currentFile) {
+  main();
+}
+
+export { main };
 

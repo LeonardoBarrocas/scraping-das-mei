@@ -1,6 +1,7 @@
 # Dependency directories
 node_modules/
 chrome-user-profile/
+.npm-cache/
 
 # files
 .local.env
