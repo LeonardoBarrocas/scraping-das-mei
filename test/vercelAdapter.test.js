@@ -142,3 +142,16 @@ test('registers user-data-dir statically for serverless bundlers', async () => {
   assert.match(source, /import UserDataDirPlugin from 'puppeteer-extra-plugin-user-data-dir'/);
   assert.match(source, /puppeteer\.use\(UserDataDirPlugin\(\)\)/);
 });
+
+test('uses a bounded DOM-content navigation on Vercel', async () => {
+  const { getPageNavigationOptions } = await import('../bin/scraping.js');
+
+  assert.deepEqual(getPageNavigationOptions({ env: { VERCEL: '1' } }), {
+    waitUntil: 'domcontentloaded',
+    timeout: 15_000,
+  });
+  assert.deepEqual(getPageNavigationOptions({ env: {} }), {
+    waitUntil: 'networkidle2',
+    timeout: 40_000,
+  });
+});

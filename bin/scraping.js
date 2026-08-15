@@ -24,6 +24,14 @@ const PGMEI_URL = 'https://www8.receita.fazenda.gov.br/SimplesNacional/Aplicacoe
 const TIMEOUT_NAV = 40_000;
 const TIMEOUT_SEL = 20_000;
 
+export function getPageNavigationOptions({ env = process.env } = {}) {
+  const isVercel = Boolean(env.VERCEL);
+  return {
+    waitUntil: isVercel ? 'domcontentloaded' : 'networkidle2',
+    timeout: isVercel ? 15_000 : TIMEOUT_NAV,
+  };
+}
+
 function getSystemChromePath() {
   switch (process.platform) {
     case 'darwin':
@@ -275,7 +283,7 @@ async function scraping(answers) {
 
     // Stage 1 — Acessar o PGMEI
     logger.info('Stage 1: Acessando o PGMEI...');
-    await page.goto(PGMEI_URL, { waitUntil: 'networkidle2', timeout: TIMEOUT_NAV });
+    await page.goto(PGMEI_URL, getPageNavigationOptions());
     await page.evaluate(() => window.scrollBy(0, 80 + Math.random() * 120));
     await randomDelay(1500, 2500);
 
