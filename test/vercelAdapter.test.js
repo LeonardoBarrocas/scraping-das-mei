@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createDasMeiHandler } from '../bin/vercelHandler.js';
 import { healthHandler } from '../bin/healthHandler.js';
 import { getDownloadPath } from '../bin/runtimePaths.js';
@@ -126,4 +127,11 @@ test('uses the configured local Chrome executable outside Vercel', async () => {
   assert.equal(options.executablePath, '/usr/bin/google-chrome');
   assert.equal(options.headless, 'new');
   assert.ok(options.args.includes('--disable-blink-features=AutomationControlled'));
+});
+
+test('declares dynamic puppeteer-extra plugins as direct production dependencies', async () => {
+  const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+
+  assert.equal(packageJson.dependencies['puppeteer-extra-plugin-user-data-dir'], '^2.4.1');
+  assert.equal(packageJson.dependencies['puppeteer-extra-plugin-user-preferences'], '^2.4.1');
 });
