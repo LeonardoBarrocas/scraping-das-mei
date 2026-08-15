@@ -2,10 +2,11 @@ import fs from 'fs';
 import { createRequire } from 'module';
 import { logger } from './loggers.js';
 import { addDac } from "./addDAC.js";
-import { sendSMS } from "./sendSMS.js";
+import { sendSMS } from './sendSMS.js';
+import { getDownloadPath } from './runtimePaths.js';
 
-// path to save the DAS tab
-const downloadPath = process.cwd() + "/bin";
+// Diretório gravável localmente e na Vercel.
+const downloadPath = getDownloadPath();
 
 const configs = {
   scale: {

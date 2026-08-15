@@ -5,18 +5,20 @@
 
 import { addExtra } from 'puppeteer-extra';
 import rebrowserPuppeteer from 'rebrowser-puppeteer-core';
+import chromium from '@sparticuz/chromium';
 import AdblockerPlugin from 'puppeteer-extra-plugin-adblocker';
 import UserPreferencesPlugin from 'puppeteer-extra-plugin-user-preferences';
 import { readBarcodePDF } from './readBarcodePDF.js';
 import { logger } from './loggers.js';
 import fs from 'fs';
 import path from 'path';
+import { getDownloadPath } from './runtimePaths.js';
 
 const puppeteer = addExtra(rebrowserPuppeteer);
 
 // ─── Configurações ────────────────────────────────────────────────────────────
 
-const DOWNLOAD_PATH = path.join(process.cwd(), 'bin');
+const DOWNLOAD_PATH = getDownloadPath();
 const PGMEI_URL = 'https://www8.receita.fazenda.gov.br/SimplesNacional/Aplicacoes/ATSPO/pgmei.app/Identificacao';
 const TIMEOUT_NAV = 40_000;
 const TIMEOUT_SEL = 20_000;
@@ -33,6 +35,42 @@ function getSystemChromePath() {
       }
       throw new Error('Chrome não encontrado no sistema.');
   }
+}
+
+async function getBrowserLaunchOptions({
+  env = process.env,
+  headless = false,
+  chromiumProvider = chromium,
+  systemChromePath,
+} = {}) {
+  const isVercel = Boolean(env.VERCEL);
+  const executablePath = isVercel
+    ? await chromiumProvider.executablePath()
+    : (systemChromePath ?? getSystemChromePath());
+  const commonArgs = [
+    '--start-maximized',
+    '--disable-blink-features=AutomationControlled',
+    '--disable-infobars',
+    '--no-sandbox',
+    '--disable-setuid-sandbox',
+    '--disable-dev-shm-usage',
+    '--no-first-run',
+    '--no-zygote',
+    '--lang=pt-BR,pt',
+    '--disable-pdf-viewer',
+    '--disable-plugins-discovery',
+    '--window-size=1366,768',
+    '--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  ];
+
+  return {
+    headless: isVercel ? 'shell' : (headless ? 'new' : false),
+    executablePath,
+    ignoreDefaultArgs: ['--enable-automation'],
+    args: isVercel ? [...chromiumProvider.args, ...commonArgs] : commonArgs,
+    defaultViewport: { width: 1366, height: 768 },
+    ignoreHTTPSErrors: true,
+  };
 }
 
 // ─── Plugins ─────────────────────────────────────────────────────────────────
@@ -190,38 +228,15 @@ async function scraping(answers) {
 
   if (!fs.existsSync(DOWNLOAD_PATH)) fs.mkdirSync(DOWNLOAD_PATH, { recursive: true });
 
-  let chromePath;
+  let launchOptions;
   try {
-    chromePath = getSystemChromePath();
+    launchOptions = await getBrowserLaunchOptions({ env: process.env, headless });
   } catch (e) {
     logger.error(e.message);
     return { success: false, error: e.message };
   }
 
-  const selectedHeadlessMode = headless ? 'new' : false;
-
-  const browser = await puppeteer.launch({
-    headless: selectedHeadlessMode,
-    executablePath: chromePath,
-    ignoreDefaultArgs: ['--enable-automation'],
-    args: [
-      '--start-maximized',
-      '--disable-blink-features=AutomationControlled',
-      '--disable-infobars',
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-dev-shm-usage',
-      '--no-first-run',
-      '--no-zygote',
-      '--lang=pt-BR,pt',
-      '--disable-pdf-viewer',
-      '--disable-plugins-discovery',
-      '--window-size=1366,768',
-      `--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36`,
-    ],
-    defaultViewport: { width: 1366, height: 768 },
-    ignoreHTTPSErrors: true,
-  });
+  const browser = await puppeteer.launch(launchOptions);
 
   const [page] = await browser.pages();
   
@@ -466,4 +481,4 @@ async function scraping(answers) {
   }
 }
 
-export { scraping };
+export { getBrowserLaunchOptions, getSystemChromePath, scraping };

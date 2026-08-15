@@ -5,7 +5,7 @@
   "exports": "./bin/index.js",
   "type": "module",
   "engines": {
-    "node": ">=14.16"
+    "node": "20.x"
   },
   "scripts": {
     "start": "node ./bin/cli.js",
@@ -27,6 +27,7 @@
     "scraping-das-mei": "./bin/index.js"
   },
   "dependencies": {
+    "@sparticuz/chromium": "^147.0.0",
     "dotenv": "^16.0.3",
     "express": "^5.2.1",
     "inquirer": "^9.1.4",

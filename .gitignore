@@ -3,9 +3,15 @@ node_modules/
 chrome-user-profile/
 .npm-cache/
 
-# files
+# Environment and local secret files
+.env
+.env.*
+!.env.example
 .local.env
-.pdf
+
+# Generated files
+*.pdf
 bin/*.pdf
 
+# Local worktrees
 .worktrees/
